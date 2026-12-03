@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.local
+.DS_Store
+server/data/db.json
+server/data/internet-sources/
+server/data/tts-cache/

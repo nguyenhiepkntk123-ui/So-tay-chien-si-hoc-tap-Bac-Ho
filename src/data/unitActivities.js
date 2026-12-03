@@ -1,0 +1,86 @@
+export const DEFAULT_UNIT_ACTIVITY_PHOTOS = [
+  {
+    id: 'act-01',
+    src: '/unit-activities/hoat-dong-01.jpg',
+    caption: 'Thủ trưởng thăm hỏi, động viên chiến sĩ mới tại đơn vị',
+    isCustom: false,
+  },
+  {
+    id: 'act-02',
+    src: '/unit-activities/hoat-dong-02.jpg',
+    caption: 'Tham quan, học tập truyền thống tại Bảo tàng Hải quân',
+    isCustom: false,
+  },
+  {
+    id: 'act-03',
+    src: '/unit-activities/hoat-dong-03.jpg',
+    caption: 'Tuyên dương Chiến sĩ bắn giỏi — Hoa bắn giỏi Lữ đoàn 147 Hải quân',
+    isCustom: false,
+  },
+  {
+    id: 'act-04',
+    src: '/unit-activities/hoat-dong-04.jpg',
+    caption: 'Chăm sóc vườn hoa, xây dựng cảnh quan doanh trại xanh - sạch - đẹp',
+    isCustom: false,
+  },
+  {
+    id: 'act-05',
+    src: '/unit-activities/hoat-dong-05.jpg',
+    caption: 'Giao lưu văn nghệ kỷ niệm 95 năm Ngày thành lập Đoàn TNCS Hồ Chí Minh',
+    isCustom: false,
+  },
+  {
+    id: 'act-06',
+    src: '/unit-activities/hoat-dong-06.jpg',
+    caption: 'Sinh hoạt chính trị, quán triệt nhiệm vụ công tác tại đơn vị',
+    isCustom: false,
+  },
+  {
+    id: 'act-07',
+    src: '/unit-activities/hoat-dong-07.jpg',
+    caption: 'Giao lưu thắm tình quân dân cùng các cháu thiếu nhi đến thăm đơn vị',
+    isCustom: false,
+  },
+  {
+    id: 'act-08',
+    src: '/unit-activities/hoat-dong-08.jpg',
+    caption: 'Thủ trưởng kiểm tra, động viên bộ đội trên thao trường huấn luyện',
+    isCustom: false,
+  },
+  {
+    id: 'act-09',
+    src: '/unit-activities/hoat-dong-09.jpg',
+    caption: 'Kiểm tra nền nếp chính quy, sổ tay học tập và nơi ăn ở của chiến sĩ',
+    isCustom: false,
+  },
+  {
+    id: 'act-10',
+    src: '/unit-activities/hoat-dong-10.jpg',
+    caption: 'Kiểm tra công tác bảo đảm hậu cần, nhà bếp chính quy, sạch đẹp',
+    isCustom: false,
+  },
+  {
+    id: 'act-11',
+    src: '/unit-activities/hoat-dong-11.jpg',
+    caption: 'Kiểm tra tiêu chuẩn, chất lượng bữa ăn phục vụ bộ đội',
+    isCustom: false,
+  },
+  {
+    id: 'act-12',
+    src: '/unit-activities/hoat-dong-12.jpg',
+    caption: 'Hòm báo thao trường — sinh hoạt đọc báo giờ nghỉ giải lao trên bãi tập',
+    isCustom: false,
+  },
+  {
+    id: 'act-13',
+    src: '/unit-activities/hoat-dong-13.jpg',
+    caption: 'Bát nước thao trường — tiếp sức chiến sĩ quyết tâm bắn giỏi, an toàn tuyệt đối',
+    isCustom: false,
+  },
+  {
+    id: 'act-14',
+    src: '/unit-activities/hoat-dong-14.jpg',
+    caption: 'Thực hành huấn luyện kỹ thuật chiến đấu trên thao trường',
+    isCustom: false,
+  },
+];
