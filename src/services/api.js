@@ -1,3 +1,40 @@
+import {
+  localLogin,
+  localCheckUsername,
+  localRegister,
+  localLogout,
+  localBootstrap,
+  localUserAction,
+  localGetAdminDashboard,
+  localImportGoogleDoc,
+  localImportDocxFile,
+  localSaveStoryWithQuestions,
+  localDeleteStory,
+  localAddQuote,
+  localBatchSaveQuotes,
+  localUpdateQuote,
+  localDeleteQuote,
+  localAddUnitActivity,
+  localUpdateUnitActivity,
+  localDeleteUnitActivity,
+  localAddQuestion,
+  localDeleteQuestion,
+  localRebuildWeeklyQuiz,
+  localUpdateAdminSettings,
+  localUpdateRedemptionStatus,
+  localGetNotebookOverview,
+  localAskNotebookAi,
+  localImportNotebookGoogleDoc,
+  localImportNotebookFile,
+  localSaveNotebookSource,
+  localUpdateNotebookSource,
+  localToggleNotebookSource,
+  localDeleteNotebookSource,
+  localAddFlashcard,
+  localGenerateFlashcardsForSource,
+  localDeleteFlashcard,
+} from './localEngine';
+
 const TOKEN_STORAGE_KEY = 'so_tay_auth_token';
 
 export function getSavedToken() {
@@ -20,179 +57,92 @@ export function saveToken(token) {
   }
 }
 
-async function requestJson(url, { method = 'GET', body, token } = {}) {
-  const authToken = token ?? getSavedToken();
-  const headers = {};
-  if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
-
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.error || `Lỗi máy chủ (${res.status})`);
-    err.status = res.status;
-    throw err;
-  }
-  return data;
-}
-
+// Toàn bộ hệ thống hoạt động độc lập 100% trên trình duyệt (localStorage + IndexedDB)
+// Không phụ thuộc API server bên ngoài — chạy ổn định cả trên Vercel lẫn chế độ Offline!
 export const api = {
-  login: (credentials) =>
-    requestJson('/api/auth/login', { method: 'POST', body: credentials }),
+  login: (credentials) => localLogin(credentials),
 
-  checkUsername: (username) =>
-    requestJson(`/api/auth/check-username?username=${encodeURIComponent(username)}`),
+  checkUsername: (username) => localCheckUsername(username),
 
-  register: (payload) =>
-    requestJson('/api/auth/register', { method: 'POST', body: payload }),
+  register: (payload) => localRegister(payload),
 
-  logout: () => requestJson('/api/auth/logout', { method: 'POST' }),
+  logout: () => localLogout(getSavedToken()),
 
-  bootstrap: (weekKey) =>
-    requestJson(
-      weekKey ? `/api/bootstrap?weekKey=${encodeURIComponent(weekKey)}` : '/api/bootstrap'
-    ),
+  bootstrap: (weekKey) => localBootstrap(getSavedToken(), weekKey),
 
-  userAction: (type, payload = {}) =>
-    requestJson('/api/user/action', { method: 'POST', body: { type, payload } }),
+  userAction: (type, payload = {}) => localUserAction(getSavedToken(), type, payload),
 
-  // Admin APIs
-  getAdminDashboard: (weekKey, monthKey) => {
-    const params = new URLSearchParams();
-    if (weekKey) params.set('weekKey', weekKey);
-    if (monthKey) params.set('monthKey', monthKey);
-    const qs = params.toString();
-    return requestJson(qs ? `/api/admin/dashboard?${qs}` : '/api/admin/dashboard');
-  },
+  // Admin APIs (phân quyền chặt chỉ role === 'admin')
+  getAdminDashboard: (weekKey, monthKey) =>
+    localGetAdminDashboard(getSavedToken(), weekKey, monthKey),
 
-  importGoogleDoc: (url) =>
-    requestJson('/api/admin/stories/import-gdocs', { method: 'POST', body: { url } }),
+  importGoogleDoc: (url) => localImportGoogleDoc(getSavedToken(), url),
 
-  importDocxFile: (base64, fileName) =>
-    requestJson('/api/admin/stories/import-docx', {
-      method: 'POST',
-      body: { base64, fileName },
-    }),
+  importDocxFile: (base64, fileName) => localImportDocxFile(getSavedToken(), base64, fileName),
 
   saveStoryWithQuestions: (story, questions = []) =>
-    requestJson('/api/admin/stories', { method: 'POST', body: { story, questions } }),
+    localSaveStoryWithQuestions(getSavedToken(), story, questions),
 
-  deleteStory: (storyId) =>
-    requestJson(`/api/admin/stories/${encodeURIComponent(storyId)}`, { method: 'DELETE' }),
+  deleteStory: (storyId) => localDeleteStory(getSavedToken(), storyId),
 
-  addQuote: (quote) =>
-    requestJson('/api/admin/quotes', { method: 'POST', body: quote }),
+  addQuote: (quote) => localAddQuote(getSavedToken(), quote),
 
-  batchSaveQuotes: (quotes) =>
-    requestJson('/api/admin/quotes/batch', { method: 'POST', body: { quotes } }),
+  batchSaveQuotes: (quotes) => localBatchSaveQuotes(getSavedToken(), quotes),
 
-  updateQuote: (quoteId, updates) =>
-    requestJson(`/api/admin/quotes/${encodeURIComponent(quoteId)}`, {
-      method: 'PUT',
-      body: updates,
-    }),
+  updateQuote: (quoteId, updates) => localUpdateQuote(getSavedToken(), quoteId, updates),
 
-  deleteQuote: (quoteId) =>
-    requestJson(`/api/admin/quotes/${encodeURIComponent(quoteId)}`, { method: 'DELETE' }),
+  deleteQuote: (quoteId) => localDeleteQuote(getSavedToken(), quoteId),
 
-  addUnitActivity: (payload) =>
-    requestJson('/api/admin/unit-activities', { method: 'POST', body: payload }),
+  addUnitActivity: (payload) => localAddUnitActivity(getSavedToken(), payload),
 
   updateUnitActivity: (activityId, updates) =>
-    requestJson(`/api/admin/unit-activities/${encodeURIComponent(activityId)}`, {
-      method: 'PUT',
-      body: updates,
-    }),
+    localUpdateUnitActivity(getSavedToken(), activityId, updates),
 
-  deleteUnitActivity: (activityId) =>
-    requestJson(`/api/admin/unit-activities/${encodeURIComponent(activityId)}`, {
-      method: 'DELETE',
-    }),
+  deleteUnitActivity: (activityId) => localDeleteUnitActivity(getSavedToken(), activityId),
 
-  addQuestion: (question) =>
-    requestJson('/api/admin/questions', { method: 'POST', body: question }),
+  addQuestion: (question) => localAddQuestion(getSavedToken(), question),
 
-  deleteQuestion: (questionId) =>
-    requestJson(`/api/admin/questions/${encodeURIComponent(questionId)}`, {
-      method: 'DELETE',
-    }),
+  deleteQuestion: (questionId) => localDeleteQuestion(getSavedToken(), questionId),
 
-  rebuildWeeklyQuiz: (weekKey) =>
-    requestJson('/api/admin/weekly/rebuild', { method: 'POST', body: { weekKey } }),
+  rebuildWeeklyQuiz: (weekKey) => localRebuildWeeklyQuiz(getSavedToken(), weekKey),
 
-  updateAdminSettings: (settings) =>
-    requestJson('/api/admin/settings', { method: 'POST', body: settings }),
+  updateAdminSettings: (settings) => localUpdateAdminSettings(getSavedToken(), settings),
 
   updateRedemptionStatus: (userId, redemptionId, status) =>
-    requestJson('/api/admin/redemptions', {
-      method: 'PATCH',
-      body: { userId, redemptionId, status },
-    }),
+    localUpdateRedemptionStatus(getSavedToken(), userId, redemptionId, status),
 
   // NotebookLM AI Sources & Flashcards APIs
-  getNotebookOverview: () => requestJson('/api/notebook/overview'),
+  getNotebookOverview: () => localGetNotebookOverview(getSavedToken()),
 
   askNotebookAi: ({ question, history, enabledSourceIds, apiKey, clientOffline = false }) =>
-    requestJson('/api/notebook/ask', {
-      method: 'POST',
-      body: { question, history, enabledSourceIds, apiKey, clientOffline },
+    localAskNotebookAi(getSavedToken(), {
+      question,
+      history,
+      enabledSourceIds,
+      apiKey,
+      clientOffline,
     }),
 
-  importNotebookGoogleDoc: (url) =>
-    requestJson('/api/admin/notebook/sources/import-gdocs', {
-      method: 'POST',
-      body: { url },
-    }),
+  importNotebookGoogleDoc: (url) => localImportNotebookGoogleDoc(getSavedToken(), url),
 
   importNotebookFile: (base64, fileName) =>
-    requestJson('/api/admin/notebook/sources/import-file', {
-      method: 'POST',
-      body: { base64, fileName },
-    }),
+    localImportNotebookFile(getSavedToken(), base64, fileName),
 
   saveNotebookSource: (source, autoGenerateFlashcards = true) =>
-    requestJson('/api/admin/notebook/sources', {
-      method: 'POST',
-      body: { source, autoGenerateFlashcards },
-    }),
+    localSaveNotebookSource(getSavedToken(), source, autoGenerateFlashcards),
 
   updateNotebookSource: (sourceId, updates) =>
-    requestJson(`/api/admin/notebook/sources/${encodeURIComponent(sourceId)}`, {
-      method: 'PUT',
-      body: updates,
-    }),
+    localUpdateNotebookSource(getSavedToken(), sourceId, updates),
 
   toggleNotebookSource: (sourceId, enabled) =>
-    requestJson(`/api/admin/notebook/sources/${encodeURIComponent(sourceId)}`, {
-      method: 'PATCH',
-      body: { enabled },
-    }),
+    localToggleNotebookSource(getSavedToken(), sourceId, enabled),
 
-  deleteNotebookSource: (sourceId) =>
-    requestJson(`/api/admin/notebook/sources/${encodeURIComponent(sourceId)}`, {
-      method: 'DELETE',
-    }),
+  deleteNotebookSource: (sourceId) => localDeleteNotebookSource(getSavedToken(), sourceId),
 
-  addFlashcard: (card) =>
-    requestJson('/api/admin/notebook/flashcards', { method: 'POST', body: card }),
+  addFlashcard: (card) => localAddFlashcard(getSavedToken(), card),
 
   generateFlashcardsForSource: (sourceId, maxCards = 4) =>
-    requestJson('/api/admin/notebook/flashcards/generate', {
-      method: 'POST',
-      body: { sourceId, maxCards },
-    }),
+    localGenerateFlashcardsForSource(getSavedToken(), sourceId, maxCards),
 
-  deleteFlashcard: (cardId) =>
-    requestJson(`/api/admin/notebook/flashcards/${encodeURIComponent(cardId)}`, {
-      method: 'DELETE',
-    }),
+  deleteFlashcard: (cardId) => localDeleteFlashcard(getSavedToken(), cardId),
 };

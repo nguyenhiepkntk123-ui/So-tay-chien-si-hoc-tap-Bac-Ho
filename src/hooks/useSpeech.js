@@ -52,6 +52,7 @@ export function useSpeech() {
   const maxNaturalTimeRef = useRef(0);
   const currentEngineRef = useRef('edge');
   const currentVoiceRef = useRef(getVoiceById(selectedVoiceId));
+  const ttsApiUnavailableRef = useRef(false);
 
   // Web Audio EQ nodes for authentic Male/Female timbre shaping when fallback is used
   const audioCtxRef = useRef(null);
@@ -248,16 +249,17 @@ export function useSpeech() {
     (text, id, onComplete) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         setStatus('idle');
-        setError('Trình duyệt không hỗ trợ phát giọng nói.');
+        setError('Trình duyệt không hỗ trợ phát giọng nói ngoại tuyến.');
         return false;
       }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'vi-VN';
-      utterance.rate = rate;
-      const viVoice = window.speechSynthesis
-        .getVoices()
-        .find((v) => v.lang && v.lang.toLowerCase().startsWith('vi'));
+      const voiceProfile = currentVoiceRef.current;
+      utterance.rate = Math.max(0.7, Math.min(1.5, rate));
+      utterance.pitch = voiceProfile?.gender === 'Nam' ? 0.85 : 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('vi'));
       if (viVoice) utterance.voice = viVoice;
 
       utterance.onstart = () => {
@@ -311,6 +313,13 @@ export function useSpeech() {
       let cachedEntry = blobCacheRef.current.get(cacheKey);
 
       if (!cachedEntry) {
+        // Nếu đang mất mạng (Offline) hoặc không có API TTS cục bộ (ví dụ bản static trên Vercel)
+        // chuyển ngay sang giọng đọc nội bộ của trình duyệt (0ms trễ, không lỗi 404)
+        const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        if (isOffline || ttsApiUnavailableRef.current) {
+          return speakWithBrowserFallback(cleaned, id, onComplete);
+        }
+
         setStatus('loading');
         const controller = new AbortController();
         abortRef.current = controller;
@@ -324,6 +333,9 @@ export function useSpeech() {
           });
 
           if (!response.ok) {
+            if (response.status === 404 || response.status === 405) {
+              ttsApiUnavailableRef.current = true;
+            }
             throw new Error(`HTTP ${response.status}`);
           }
 
@@ -338,7 +350,6 @@ export function useSpeech() {
           }
         } catch (err) {
           if (err?.name === 'AbortError') return false;
-          setError('Đang dùng giọng dự phòng của trình duyệt.');
           return speakWithBrowserFallback(cleaned, id, onComplete);
         } finally {
           if (abortRef.current === controller) {
